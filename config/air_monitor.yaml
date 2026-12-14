@@ -1,0 +1,22 @@
+packages:
+  - !include common/esp8266_nodemcuv2.yaml
+
+substitutions:
+  device_name: air-monitor
+  friendly_name: Air Monitor
+  device_description: Air Quality Monitor with PM2105 Particulate Matter Sensor
+
+i2c:
+  sda: GPIO4
+  scl: GPIO5
+
+sensor:
+  - platform: pm2005
+    type: pm2105
+    update_interval: 60s
+    pm_1_0:
+      name: PM1.0
+    pm_2_5:
+      name: PM2.5
+    pm_10_0:
+      name: PM10
