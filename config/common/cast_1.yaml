@@ -1,4 +1,5 @@
-# Slim CAST-1 configuration derived from Apollo Automation firmware 26.10.30.1.
+# Slim CAST-1 configuration derived from Apollo Automation firmware 26.10.30.1,
+# with 24-bit Sendspin playback adapted from beta firmware 26.11.24.2.
 # The Apollo package is deliberately not imported; review upstream ESP32 and audio changes before porting them here.
 
 packages:
@@ -9,7 +10,7 @@ substitutions:
   device_description: Apollo Automation CAST-1 audio receiver
 
 esphome:
-  min_version: 2026.10.0
+  min_version: 2026.11.0
   platformio_options:
     board_build.flash_mode: dio
 
@@ -64,7 +65,7 @@ audio_dac:
     id: cast_dac
     i2c_id: cast_i2c
     address: 0x4D
-    bits_per_sample: 16bit
+    bits_per_sample: 32bit
 
 i2s_audio:
   - id: cast_i2s
@@ -77,7 +78,7 @@ speaker:
     i2s_audio_id: cast_i2s
     sample_rate: 48000
     i2s_dout_pin: GPIO9
-    bits_per_sample: 16bit
+    bits_per_sample: 32bit
     dac_type: external
     channel: stereo
     timeout: never
@@ -88,7 +89,6 @@ speaker:
     id: media_resampler
     output_speaker: cast_i2s_speaker
     sample_rate: 48000
-    bits_per_sample: 16
 
 sendspin:
   id: cast_sendspin
@@ -97,6 +97,7 @@ sendspin:
 media_source:
   - platform: sendspin
     id: sendspin_source
+    bits_per_sample: 24
 
 media_player:
   - platform: sendspin
