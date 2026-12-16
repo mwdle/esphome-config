@@ -7,16 +7,46 @@ substitutions:
   device_description: Air Quality Monitor with PM2105 Particulate Matter Sensor
 
 i2c:
+  id: pm_bus
   sda: GPIO4
   scl: GPIO5
 
+# TODO: replace this with pm2005 platform after https://github.com/esphome/esphome/issues/24381 is fixed
+interval:
+  - interval: 60s
+    then:
+      - lambda: |-
+          uint8_t frame[32]{};
+          const auto result = id(pm_bus).write_readv(0x50, nullptr, 0, frame, sizeof(frame));
+          uint8_t checksum = 0;
+          for (const uint8_t byte : frame) checksum ^= byte;
+
+          const bool valid = result == i2c::ERROR_OK && frame[0] == 0x16 &&
+                             frame[1] == sizeof(frame) && frame[2] == 0x02 && checksum == 0;
+          const auto pm = [&frame, valid](size_t offset) -> float {
+            return valid ? ((frame[offset] << 8) | frame[offset + 1]) : NAN;
+          };
+          id(pm1).publish_state(pm(7));
+          id(pm25).publish_state(pm(9));
+          id(pm10).publish_state(pm(11));
+
 sensor:
-  - platform: pm2005
-    type: pm2105
-    update_interval: 60s
-    pm_1_0:
-      name: PM1.0
-    pm_2_5:
-      name: PM2.5
-    pm_10_0:
-      name: PM10
+  - &pm_sensor
+    platform: template
+    update_interval: never
+    state_class: measurement
+    unit_of_measurement: "µg/m³"
+    accuracy_decimals: 0
+    id: pm1
+    name: PM1.0
+    device_class: pm1
+
+  - <<: *pm_sensor
+    id: pm25
+    name: PM2.5
+    device_class: pm25
+
+  - <<: *pm_sensor
+    id: pm10
+    name: PM10
+    device_class: pm10
