@@ -15,6 +15,10 @@ sensor:
     id: wifi_signal_sensor
     update_interval: 60s
     icon: mdi:broadcast
+  - platform: wifi_info
+    channel:
+      name: WiFi Channel
+      icon: mdi:wifi
 
 text_sensor:
   - platform: wifi_info
