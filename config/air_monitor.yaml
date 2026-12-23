@@ -31,6 +31,16 @@ interval:
           id(pm10).publish_state(pm(11));
 
 sensor:
+  - platform: scd4x
+    automatic_self_calibration: false
+    altitude_compensation: 1385m
+    co2:
+      name: CO2
+    temperature:
+      name: Temperature
+    humidity:
+      name: Humidity
+
   - &pm_sensor
     platform: template
     update_interval: never
